@@ -30,7 +30,7 @@ npm install                 # só na primeira vez (instala o sharp)
 npm run build               # regera site/**/index.html
 # 2. (só se mudar imagens) baixar a pasta do Drive e:
 SRC=~/caminho/da/pasta/do/drive npm run assets && npm run build
-git commit -am "..." && git push   # CI publica ghcr.io/ibiete/coalizao-site:latest
+git commit -am "..." && git push   # o robô site-publicar da VPS publica em ~1–3 min
 ```
 
 Fotos reais (hero e 3 faixas com legenda/crédito): originais em `brand/fotos/` (fora do git, ~40 MB),
@@ -42,11 +42,12 @@ PDFs para download (BrandBook, Guia de Comunicação...) **não ficam no git nem
 para essa pasta e apontar o `href` do card/rodapé em `content/*.mjs`. PDF muito pesado: comprimir antes
 (ex.: `gs -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook ...`).
 
-Deploy na VPS (depois do CI verde):
-
-```bash
-ssh hostinger-vps "cd /docker/coalizao-site && docker compose pull && docker compose up -d"
-```
+Publicar (padrão único NAIIAN, 04/12/2026): **push na `main`** → o robô `site-publicar` da VPS baixa o repositório,
+roda `npm ci` + `node scripts/build.mjs` num container isolado, confere (index, páginas, selo NAIIAN ONE, sem segredos)
+e copia `site/` para `/docker/coalizao-site/html` (a pasta `docs/` dos PDFs é preservada). Status:
+https://coalizaocoraisdobrasil.com.br/publicacao.json. Prévia: branch `previa` → https://coalizao-previa.srv1556497.hstgr.cloud.
+Quem edita: **Syl** (agente da Bloom), com liberdade total no conteúdo. PDF novo em `/docs/` ainda depende da NAIIAN
+(a pasta fica fora do git). O workflow de imagem Docker em `.github/` não é mais usado para publicar.
 
 ## Versões
 
